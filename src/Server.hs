@@ -33,7 +33,9 @@ import WaiApp
 #ifdef HTTP_OVER_TLS
 import Control.Concurrent.Async (concurrently_)
 import Data.Char (isSpace)
+import Data.IORef (writeIORef)
 import Data.List (dropWhileEnd)
+import Data.Maybe (fromJust)
 import Network.TLS (Credentials(..),SessionManager)
 import qualified Network.TLS as TLS
 import qualified Network.TLS.SessionTicket as SM
@@ -42,7 +44,6 @@ import Network.Wai.Handler.WarpTLS
 import Data.Bits
 import Data.ByteString (ByteString)
 import Data.List (find, nub)
-import Data.Maybe (fromJust)
 import qualified Network.QUIC.Internal as Q
 import Network.Wai.Handler.WarpQUIC
 #endif
@@ -104,7 +105,7 @@ server opt rpt route runMighty = reportDo rpt $ do
             -- HTTP Client Manager
             mgr <- getManager opt
             stoppers <- newStoppers
-            setHandlers opt rpt svc stoppers remover rdr
+            setHandlers opt rpt svc stoppers remover rdr mcred
 
             report rpt "Mighty started"
             runInUnboundThread $ do
@@ -157,8 +158,9 @@ stopServers (Stoppers ref) = readIORef ref >>= sequence_
 
 ----------------------------------------------------------------
 
-setHandlers :: Option -> Reporter -> Service -> Stoppers -> LogRemover -> RouteDBRef -> IO ()
-setHandlers opt rpt svc stoppers remover rdr = do
+setHandlers :: Option -> Reporter -> Service -> Stoppers -> LogRemover -> RouteDBRef
+            -> Maybe (IORef Credentials) -> IO ()
+setHandlers opt rpt svc stoppers remover rdr mcred = do
     setHandler sigStop   stopHandler
     setHandler sigRetire retireHandler
     setHandler sigInfo   infoHandler
@@ -182,6 +184,7 @@ setHandlers opt rpt svc stoppers remover rdr = do
         ifRouteFileIsValid rpt opt $ \newroute -> do
             writeRouteDBRef rdr newroute
             report rpt "Mighty reloaded"
+        reloadCredentials rpt opt mcred
 
 #if __GLASGOW_HASKELL__ >= 906
 threadSummary :: IO [(String, String, ThreadStatus)]
@@ -214,6 +217,25 @@ loadCredentials opt = do
       (s',"") -> [s']
       (s',r)  -> s' : split (drop 1 r)
     chain_files = map strip $ split $ opt_tls_chain_files opt
+
+-- | Credentials are taken at each handshake so that a reload can replace
+--   them, for a renewed certificate.
+fromCredRef :: IORef Credentials -> TLS.ServerHooks -> TLS.ServerHooks
+fromCredRef ref hooks = hooks { TLS.onServerNameIndication = \_ -> readIORef ref }
+
+-- | The old credentials stay in use if the new ones cannot be loaded.
+reloadCredentials :: Reporter -> Option -> Maybe (IORef Credentials) -> IO ()
+reloadCredentials _ _ Nothing = return ()
+reloadCredentials rpt opt (Just ref) =
+    E.tryIOError (loadCredentials opt) >>= either failed reloaded
+  where
+    failed e = report rpt $ BS.pack $ show e
+    reloaded cred = do
+        writeIORef ref cred
+        report rpt "Mighty reloaded credentials"
+#else
+reloadCredentials :: Reporter -> Option -> Maybe (IORef Credentials) -> IO ()
+reloadCredentials _ _ _ = return ()
 #endif
 
 ----------------------------------------------------------------
@@ -231,7 +253,7 @@ ifRouteFileIsValid rpt opt act = case opt_routing_file opt of
 mighty :: Option -> Reporter -> Service -> Stoppers
        -> ApacheLogger -> ServerPushLogger
        -> ConnPool -> RouteDBRef
-       -> Maybe Credentials -> Maybe SessionManager -> T.Manager
+       -> Maybe (IORef Credentials) -> Maybe SessionManager -> T.Manager
        -> IO ()
 mighty opt rpt svc stoppers lgr pushlgr mgr rdr _mcreds _msmgr tmgr
   = reportDo rpt $ case svc of
@@ -276,7 +298,8 @@ mighty opt rpt svc stoppers lgr pushlgr mgr rdr _mcreds _msmgr tmgr
             defaultSettings
 #ifdef HTTP_OVER_TLS
     ~tlsSetting = defaultTlsSettings {
-        tlsCredentials    = _mcreds
+        tlsCredentials    = Just (Credentials [])
+      , tlsServerHooks    = fromCredRef (fromJust _mcreds) (tlsServerHooks defaultTlsSettings)
       , tlsSessionManager = _msmgr
       , tlsAllowedVersions = [TLS.TLS13,TLS.TLS12]
       }
@@ -310,7 +333,7 @@ mighty opt rpt svc stoppers lgr pushlgr mgr rdr _mcreds _msmgr tmgr
           , Q.scUse0RTT        = False
           , Q.scDebugLog       = opt_quic_debug_dir opt
           , Q.scQLog           = opt_quic_qlog_dir opt
-          , Q.scCredentials    = fromJust _mcreds
+          , Q.scTlsHooks       = fromCredRef (fromJust _mcreds) (Q.scTlsHooks Q.defaultServerConfig)
           }
 
 chooseALPN :: Q.Version -> [ByteString] -> IO ByteString
@@ -406,11 +429,11 @@ getManager opt = H.newManager H.defaultManagerSettings {
 
 ----------------------------------------------------------------
 
-setup :: Option -> IO (Maybe Credentials, Maybe SessionManager)
+setup :: Option -> IO (Maybe (IORef Credentials), Maybe SessionManager)
 #ifdef HTTP_OVER_TLS
 setup opt
   | 1 <= service && service <= 3 = do
-        mcred <- Just <$> loadCredentials opt
+        mcred <- Just <$> (loadCredentials opt >>= newIORef)
         smgr <- Just <$> SM.newSessionTicketManager SM.defaultConfig
         return (mcred, smgr)
   | otherwise = return (Nothing, Nothing)
