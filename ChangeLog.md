@@ -1,5 +1,10 @@
 # ChangeLog for mighttpd2
 
+## 4.0.13
+
+* Reload the certificate on SIGHUP
+  [#30](https://github.com/kazu-yamamoto/mighttpd2/pull/30)
+
 ## 4.0.12
 
 * Retiring stops the servers through warp's shutdown handler instead of
