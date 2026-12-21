@@ -83,9 +83,14 @@ Or
 % mightyctl stop
 ```
 
-### Reloading the route file
+### Reloading the route file and the certificate
 
 Use `mightyctl reload`.
+It reads the route file and, for HTTPS and HTTP/3, the certificate,
+the chain and the key files again.
+If a file cannot be read, Mighttpd 2 keeps using the old one.
+Since Mighttpd 2 has switched to `User` and `Group` by then,
+these files must be readable by them.
 
 ```shell
 % sudo mightyctl reload
@@ -102,6 +107,7 @@ You can see what happened in `/tmp/mighty_report`:
 ```shell
 18 May 2012 11:34:04: pid = 21476: Mighty started
 18 May 2012 11:35:02: pid = 21476: Mighty reloaded
+18 May 2012 11:35:02: pid = 21476: Mighty reloaded credentials
 ```
 
 ### Upgrading
