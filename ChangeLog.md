@@ -4,6 +4,8 @@
 
 * Reload the certificate on SIGHUP
   [#30](https://github.com/kazu-yamamoto/mighttpd2/pull/30)
+* Require warp 3.5, warp-tls 3.4.20, quic 0.4 and warp-quic 0.1
+  [#31](https://github.com/kazu-yamamoto/mighttpd2/pull/31)
 
 ## 4.0.12
 
