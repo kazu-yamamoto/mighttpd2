@@ -25,7 +25,6 @@ import System.IO (hFlush, stdout)
 import System.IO.Error (ioeGetErrorString)
 import qualified System.IO.Error as E
 import System.Posix (exitImmediately, Handler(..), getProcessID, setFileMode)
-import qualified System.TimeManager as T
 
 import Program.Mighty
 import WaiApp
@@ -90,30 +89,28 @@ server opt rpt route runMighty = reportDo rpt $ do
     runMighty $ do
         unless debug writePidFile
         rdr <- newRouteDBRef route
-        let usec = naturalToInt (opt_connection_timeout opt) * 1000000
-        T.withManager usec $ \tmgr -> do
-            (mcred, smgr) <- setup opt
-            _changed <- setGroupUser (opt_user opt) (opt_group opt)
-            logCheck logtype
-            -- "Time cacher of FastLogger (AutoUpdate)"
-            (zdater,_) <- clockDateCacher
-            -- Loggerset of FastLogger (Debounce)
-            ap <- initLogger FromSocket logtype zdater
-            let lgr = apacheLogger ap
-                remover = logRemover ap
-                pushlgr = serverpushLogger ap
-            -- HTTP Client Manager
-            mgr <- getManager opt
-            stoppers <- newStoppers
-            setHandlers opt rpt svc stoppers remover rdr mcred
+        (mcred, smgr) <- setup opt
+        _changed <- setGroupUser (opt_user opt) (opt_group opt)
+        logCheck logtype
+        -- "Time cacher of FastLogger (AutoUpdate)"
+        (zdater,_) <- clockDateCacher
+        -- Loggerset of FastLogger (Debounce)
+        ap <- initLogger FromSocket logtype zdater
+        let lgr = apacheLogger ap
+            remover = logRemover ap
+            pushlgr = serverpushLogger ap
+        -- HTTP Client Manager
+        mgr <- getManager opt
+        stoppers <- newStoppers
+        setHandlers opt rpt svc stoppers remover rdr mcred
 
-            report rpt "Mighty started"
-            runInUnboundThread $ do
-                labelMe "Mighty main (bound thread)"
-                mighty opt rpt svc stoppers lgr pushlgr mgr rdr mcred smgr tmgr
-            report rpt "Mighty retired"
-            remover
-            exitSuccess
+        report rpt "Mighty started"
+        runInUnboundThread $ do
+            labelMe "Mighty main (bound thread)"
+            mighty opt rpt svc stoppers lgr pushlgr mgr rdr mcred smgr
+        report rpt "Mighty retired"
+        remover
+        exitSuccess
   where
     debug = opt_debug_mode opt
     port = opt_port opt
@@ -253,9 +250,9 @@ ifRouteFileIsValid rpt opt act = case opt_routing_file opt of
 mighty :: Option -> Reporter -> Service -> Stoppers
        -> ApacheLogger -> ServerPushLogger
        -> ConnPool -> RouteDBRef
-       -> Maybe (IORef Credentials) -> Maybe SessionManager -> T.Manager
+       -> Maybe (IORef Credentials) -> Maybe SessionManager
        -> IO ()
-mighty opt rpt svc stoppers lgr pushlgr mgr rdr _mcreds _msmgr tmgr
+mighty opt rpt svc stoppers lgr pushlgr mgr rdr _mcreds _msmgr
   = reportDo rpt $ case svc of
     HttpOnly s  -> runHTTP setting s app
 #ifdef HTTP_OVER_TLS
@@ -289,7 +286,7 @@ mighty opt rpt svc stoppers lgr pushlgr mgr rdr _mcreds _msmgr tmgr
     setting = setInstallShutdownHandler (keepStopper stoppers)
             $ setPort            (naturalToInt $ opt_port opt) -- just in case
             $ setHost            (fromString (opt_host opt))  -- just in case
-            $ setManager         tmgr
+            $ setTimeout         (naturalToInt $ opt_connection_timeout opt)
             $ setFdCacheDuration (naturalToInt $ opt_fd_cache_duration opt)
             $ setFileInfoCacheDuration 10
             $ setServerName      serverName
