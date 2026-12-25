@@ -13,18 +13,18 @@ rank: 1
 Mighttpd2 (called mighty) is a simple but practical HTTP server
 written in [Haskell](http://www.haskell.org).
 It handles static files and CGI scripts.
-It also provides a feature of reverse proxy and
-URL rewriting with HTTP redirect.
+It also provides reverse proxying and
+URL rewriting with HTTP redirects.
 
-Mighttpd2 is now implemented as a [WAI](http://hackage.haskell.org/package/wai) application using the high-performance HTTP engine, [Warp](http://hackage.haskell.org/package/warp). To httperf Ping-Pong benchmark, the performance of Mighttpd2 is similar to that of nginx.
+Mighttpd2 is now implemented as a [WAI](http://hackage.haskell.org/package/wai) application using the high-performance HTTP engine, [Warp](http://hackage.haskell.org/package/warp). In the httperf ping-pong benchmark, the performance of Mighttpd2 is similar to that of nginx.
 
-[mew.org](https://mew.org/) is provided with Mighttpd2.
+[mew.org](https://mew.org/) is served by Mighttpd2.
 
 ### Features
 
 - Redirection and language negotiation
 - CGI: GET and POST
-- [Index of files in a directory](https://www.mew.org/Release/) should be statically created by the `mighty-mkindex` command.
+- [An index of files in a directory](https://www.mew.org/Release/), statically created by the `mighty-mkindex` command
 - Reverse proxy
 
 ### Technical slides and articles

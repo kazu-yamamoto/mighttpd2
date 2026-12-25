@@ -8,16 +8,16 @@ rank: 4
 
 ### Executing Mighttpd2 without configuration files
 
-If Mighttpd2 without TLS and QUIC is executed without any arguments, it runs in the debug mode
-taking the current directory as document root. If executed with 
-the root privilege, it binds to the port 80. 
+If Mighttpd2 built without TLS and QUIC is executed without any arguments, it runs in debug mode,
+taking the current directory as the document root. If executed with
+root privileges, it binds to port 80.
 
 ```shell
 % sudo mighty
 http://localhost/
 ```
 
-Otherwise, it binds to the port 8080.
+Otherwise, it binds to port 8080.
 
 ```shell
 % mighty
@@ -26,7 +26,7 @@ http://localhost:8080/
 
 ### Executing Mighttpd2 with configuration files
 
-If you want to use port less than or equal to 1028, typically port 80, you need the root privilege.
+If you want to use a port less than 1024, typically port 80, you need root privileges.
 
 ```shell
 % sudo mighty <config_file> <route_file>
@@ -34,9 +34,9 @@ Serving on port 80 and detaching this terminal...
 (If errors occur, they will be written in "/tmp/mighty_report".)
 ```
 
-The suffix of `<config_file>` should be `.dhall`. Due to Dhall limitation, its path shoud start with `./`. (E.g. `./example.dhall`)
+The suffix of `<config_file>` should be `.dhall`. Due to a limitation of Dhall, its path should start with `./` (e.g. `./example.dhall`).
 
-Otherwise (e.g. port 8000), you can execute Mighttpd2 without the root privilege.
+Otherwise (e.g. port 8000), you can execute Mighttpd2 without root privileges.
 
 ```shell
 % mighty <config_file> <route_file>
@@ -44,12 +44,12 @@ Serving on port 8000 and detaching this terminal...
 (If errors occur, they will be written in "/tmp/mighty_report".)
 ```
 
-The process creates a file which contains is its process ID. `pidFile` in <config_file> is used for the file name.
+The process creates a file which contains its process ID. `pidFile` in `<config_file>` is used for the file name.
 
 ### Specifying how many cores are used
 
-To specify how many cores are used, use GHC's RTS -Nx option. The following
-is an example to use 4 cores:
+To specify how many cores are used, use GHC's RTS `-Nx` option. The following
+is an example of using 4 cores:
 
 ```shell
 % sudo mighty <config_file> <route_file> +RTS -N4
@@ -57,7 +57,7 @@ Serving on port 80 and detaching this terminal...
 (If errors occur, they will be written in "/tmp/mighty_report".)
 ```
 
-If you want to use all cores, specify -N without the number:
+If you want to use all cores, specify `-N` without a number:
 
 ```shell
 % sudo mighty <config_file> <route_file> +RTS -N
@@ -65,9 +65,9 @@ Serving on port 80 and detaching this terminal...
 (If errors occur, they will be written in "/tmp/mighty_report".)
 ```
 
-### Trouble
+### Troubleshooting
 
-Errors of execution time are written to `/tmp/mighty_report`. Also, this file contains some status information.
+Runtime errors are written to `/tmp/mighty_report`. This file also contains some status information.
 
 ### Stopping
 
@@ -112,8 +112,8 @@ You can see what happened in `/tmp/mighty_report`:
 
 ### Upgrading
 
-Use `mightyctl retire` to let the current processes to enter the retiring mode.
-In this mode, Mighttpd 2 stops accepting new connections but keeps serving the existing connections. After all existing connections are completed, Mighttpd 2 disappears.
+Use `mightyctl retire` to let the current processes enter retiring mode.
+In this mode, Mighttpd 2 stops accepting new connections but keeps serving existing ones. After all existing connections are completed, Mighttpd 2 exits.
 
 ```shell
 sudo mightyctl retire; sudo <new-mighty> conf route
@@ -138,7 +138,7 @@ You can see what happened in `/tmp/mighty_report`:
 
 ### Watching
 
-If you want to know how many connections exist, use `mightyctl info`. If both serving Mighttpd2 and retiring Mighttpd2 exist, you need to specify one of process IDs.
+If you want to know how many connections exist, use `mightyctl info`. If both a serving Mighttpd2 and a retiring Mighttpd2 exist, you need to specify one of their process IDs.
 
 ```shell
 % sudo mightyctl info
@@ -150,15 +150,15 @@ or
 % mightyctl info
 ```
 
-You can see the reutls in `/tmp/mighty_report`:
+You can see the results in `/tmp/mighty_report`:
 
 ```shell
 19 May 2012 18:19:41: pid = 21479: Retiring: # of connections = 9
 ```
 
-### Making index for files in a directory
+### Making an index of files in a directory
 
-Mighttpd2 does not dynamically create `index.html` for a directory even if it is not contains `index.html`. This is for security reasons. If you want to open files in a directory, you need to create `index.html` by the `mighty-mkindex` command beforehand.
+Mighttpd2 does not dynamically create `index.html` for a directory even if the directory does not contain one. This is for security reasons. If you want to make the files in a directory public, you need to create `index.html` with the `mighty-mkindex` command beforehand.
 
 ```shell
 % cd <target_directory>
