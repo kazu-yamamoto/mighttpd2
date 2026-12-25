@@ -133,3 +133,7 @@ The correct route file looks like this:
 /~user/      -> /home/user/public_html/
 /            -> /export/www/
 ```
+
+#### Hidden files
+
+For security reasons, a path containing a segment that starts with `.` (e.g. `/.git/config`) is answered with 400 Bad Request. The only exception is `/.well-known/` at the top of the path, which is used by ACME (e.g. Let's Encrypt).
