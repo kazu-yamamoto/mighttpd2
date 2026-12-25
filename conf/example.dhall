@@ -44,12 +44,12 @@
 , indexCgi  = "index.cgi"
 , statusFileDir = "/usr/local/share/mighty/status"
 , connectionTimeout = 30 -- seconds
-, proxyTimeout      = 0  -- seconds, 0 is default of http-client, ie 30 seconds
+, proxyTimeout      = 0  -- seconds, 0 is default of http-client, i.e. 30 seconds
 , fdCacheDuration   = 10 -- seconds
 -- 0 is HTTP only
 -- 1 is HTTPS only
--- 2 is for both HTTP and HTTPs
--- 3 is for HTTP, HTTPs and QUIC(HTTP/3)
+-- 2 is for both HTTP and HTTPS
+-- 3 is for HTTP, HTTPS and QUIC (HTTP/3)
 , service = 0
 , tlsPort = 443
 -- should change this with an absolute path

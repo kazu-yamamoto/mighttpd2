@@ -86,7 +86,7 @@ The old configuration style is still supported, but Mighttpd 2 version 4 or late
 -- Currently, tlsKeyFile must not be encrypted
 , tlsKeyFile    = "privkey.pem"
 , quicPort = 443
-, quicAddr = ["127.0.0.1","::1"]
+, quicAddr = ["0.0.0.0","::"]
 , quicDebugDir = None Text
 , quicQlogDir  = None Text
 }
