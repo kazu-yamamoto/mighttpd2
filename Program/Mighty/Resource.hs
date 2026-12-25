@@ -3,6 +3,7 @@
 module Program.Mighty.Resource (
     amIrootUser,
     setGroupUser,
+    lookupGroupID,
     unlimit,
 ) where
 
@@ -28,7 +29,7 @@ setGroupUser user group = do
     root <- amIrootUser
     if root
         then do
-            gid <- groupID <$> getGroupEntryForName group
+            gid <- lookupGroupID group
             uid <- userID <$> getUserEntryForName user
             -- Otherwise, the supplementary groups of root are kept.
             setGroups [gid]
@@ -37,6 +38,12 @@ setGroupUser user group = do
             return True
         else
             return False
+
+-- | Looking up the ID of a group. "root" is 0 even if it does not exist,
+--   since the group is called "wheel" on macOS and BSD.
+lookupGroupID :: String -> IO GroupID
+lookupGroupID group = E.catchIOError (groupID <$> getGroupEntryForName group) $ \e ->
+    if group == "root" && E.isDoesNotExistError e then return 0 else E.ioError e
 
 ----------------------------------------------------------------
 
