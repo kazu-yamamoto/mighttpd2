@@ -32,12 +32,12 @@ Here is a list of installation flags:
 
 - `tls`: TLS support
 - `quic`: QUIC support
-- `dhall`: Dhall configuration support
+- `dhall`: Dhall configuration support (deprecated)
 
-To use them, type:
+For example, to enable TLS and QUIC, type:
 
 ```shell
-% cabal install --flags="tls" --flags="quic" --flags="dhall" mighttpd2
+% cabal install --flags="tls" --flags="quic" mighttpd2
 ```
 
 ### Files installed

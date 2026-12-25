@@ -34,7 +34,7 @@ Serving on port 80 and detaching this terminal...
 (If errors occur, they will be written in "/tmp/mighty_report".)
 ```
 
-The suffix of `<config_file>` should be `.dhall`. Due to a limitation of Dhall, its path should start with `./` (e.g. `./example.dhall`).
+See [Configuration](config.html) for the format of `<config_file>` and `<route_file>`.
 
 Otherwise (e.g. port 8000), you can execute Mighttpd2 without root privileges.
 

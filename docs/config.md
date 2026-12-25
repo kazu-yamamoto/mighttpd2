@@ -22,75 +22,54 @@ You can specify how many cores are used with GHC&#8217;s RTS `-N` option:
 
 ### Configuration file
 
-The old configuration style is still supported, but Mighttpd 2 version 4 or later officially supports the new Dhall-style configuration. Here are the contents of [`example.dhall`](https://github.com/kazu-yamamoto/mighttpd2/blob/master/conf/example.dhall).
+Here are the contents of [`example.conf`](https://github.com/kazu-yamamoto/mighttpd2/blob/main/conf/example.conf).
 
 ```
--- { port : Natural
--- , host : Text
--- , debugMode : Bool
--- , user : Text
--- , group : Text
--- , pidFile : Text
--- , reportFile : Text
--- , logging : Bool
--- , logFile : Text
--- , logFileSize : Natural
--- , logBackupNumber : Natural
--- , indexFile : Text
--- , indexCgi  : Text
--- , statusFileDir : Text
--- , connectionTimeout : Natural
--- , proxyTimeout      : Natural
--- , fdCacheDuration   : Natural
--- , service : Natural
--- , tlsPort : Natural
--- , tlsCertFile   : Text
--- , tlsChainFiles : Text
--- , tlsKeyFile    : Text
--- , quicAddr : List Text
--- , quicPort : Natural
--- , quicDebugDir : Optional Text
--- , quicQlogDir  : Optional Text
--- }
-{ port = 80
--- IP address or "*"
-, host = "*"
-, debugMode = True
--- If available, "nobody" is much more secure for user
-, user  = "root"
--- If available, "nobody" is much more secure for group
-, group = "root"
-, pidFile    = "/var/run/mighty.pid"
-, reportFile = "/tmp/mighty_report"
-, logging = True
--- The directory must be writable by the user.
-, logFile = "/var/log/mighty"
-, logFileSize = 16777216 -- bytes
-, logBackupNumber = 10
-, indexFile = "index.html"
-, indexCgi  = "index.cgi"
-, statusFileDir = "/usr/local/share/mighty/status"
-, connectionTimeout = 30 -- seconds
-, proxyTimeout      = 0  -- seconds, 0 is default of http-client, i.e. 30 seconds
-, fdCacheDuration   = 10 -- seconds
--- 0 is HTTP only
--- 1 is HTTPS only
--- 2 is for both HTTP and HTTPS
--- 3 is for HTTP, HTTPS and QUIC (HTTP/3)
-, service = 0
-, tlsPort = 443
--- should change this with an absolute path
-, tlsCertFile   = "cert.pem"
--- should change this with an absolute path
-, tlsChainFiles = "chain.pem"
--- Currently, tlsKeyFile must not be encrypted
-, tlsKeyFile    = "privkey.pem"
-, quicPort = 443
-, quicAddr = ["0.0.0.0","::"]
-, quicDebugDir = None Text
-, quicQlogDir  = None Text
-}
+# Example configuration for Mighttpd 2
+Port: 80
+# IP address or "*"
+Host: *
+Debug_Mode: Yes # Yes or No
+# If available, "nobody" is much more secure for User:
+User: root
+# If available, "nobody" is much more secure for Group:
+Group: root
+Pid_File: /var/run/mighty.pid
+Report_File: /tmp/mighty_report
+Logging: Yes # Yes or No
+# The directory must be writable by User:
+Log_File: /var/log/mighty
+Log_File_Size: 16777216 # bytes
+Log_Backup_Number: 10
+Index_File: index.html
+Index_Cgi: index.cgi
+Status_File_Dir: /usr/local/share/mighty/status
+Connection_Timeout: 30 # seconds
+Proxy_Timeout: 0 # seconds, 0 is default of http-client, i.e. 30 seconds
+Fd_Cache_Duration: 10 # seconds
+# 0 is HTTP only
+# 1 is HTTPS only
+# 2 is for both HTTP and HTTPS
+# 3 is for HTTP, HTTPS and QUIC (HTTP/3)
+Service: 0
+Tls_Port: 443
+# should change this with an absolute path
+Tls_Cert_File: cert.pem
+# should change this with comma-separated absolute paths
+Tls_Chain_Files: chain.pem
+# Currently, Tls_Key_File must not be encrypted
+Tls_Key_File: privkey.pem # should change this with an absolute path
+Quic_Addr: 0.0.0.0,::
+Quic_Port: 443
+#Quic_Debug_Dir: /var/log/mighty/quic-debug/
+#Quic_Qlog_Dir: /var/log/mighty/qlog/
 ```
+
+#### Dhall (deprecated)
+
+If Mighttpd2 is built with the `dhall` flag and the suffix of `<config_file>` is `.dhall`, the file is parsed as [Dhall](https://dhall-lang.org/). See [`example.dhall`](https://github.com/kazu-yamamoto/mighttpd2/blob/main/conf/example.dhall). Due to a limitation of Dhall, its path should start with `./` (e.g. `./example.dhall`).
+
+Dhall support is deprecated and may be removed in a future version. Please use the format above.
 
 ### Route file
 
