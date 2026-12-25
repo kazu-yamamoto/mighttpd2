@@ -15,6 +15,8 @@ import Data.ByteString (ByteString)
 import qualified Data.ByteString.Char8 as BS
 import Network.HTTP.Types (
     badRequest400,
+    methodGet,
+    methodHead,
     movedPermanently301,
     preconditionFailed412,
     urlDecode,
@@ -32,9 +34,12 @@ fileCgiApp
     -> FileAppSpec
     -> CgiAppSpec
     -> RevProxyAppSpec
+    -- ^ Reusing connections
+    -> RevProxyAppSpec
+    -- ^ Not reusing connections
     -> RouteDBRef
     -> Application
-fileCgiApp cspec filespec cgispec revproxyspec rdr req respond
+fileCgiApp cspec filespec cgispec reusespec freshspec rdr req respond
     | dotFile = do
         let st = badRequest400
         fastResponse respond st defaultHeader "Bad Request\r\n"
@@ -57,7 +62,7 @@ fileCgiApp cspec filespec cgispec revproxyspec rdr req respond
             Found (RouteRevProxy src dst dom prt) ->
                 revProxyApp
                     cspec
-                    revproxyspec
+                    (if reusable then reusespec else freshspec)
                     (RevProxyRoute src dst dom (naturalToInt prt))
                     req
                     respond
@@ -69,6 +74,12 @@ fileCgiApp cspec filespec cgispec revproxyspec rdr req respond
     mmp um = case getBlock host um of
         Nothing -> Fail
         Just blk -> getRoute path blk
+    -- http-client resends a request if a reused connection is stale.
+    -- This breaks a consumed body and is not allowed for POST.
+    reusable = requestMethod req `elem` [methodGet, methodHead] && noBody
+    noBody = case requestBodyLength req of
+        KnownLength 0 -> True
+        _ -> False
     fastResponse resp st hdr body = resp $ responseLBS st hdr body
     defaultHeader = [("Content-Type", "text/plain")]
 

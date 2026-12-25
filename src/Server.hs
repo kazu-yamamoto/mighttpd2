@@ -101,13 +101,14 @@ server opt rpt route runMighty = reportDo rpt $ do
             pushlgr = serverpushLogger ap
         -- HTTP Client Manager
         mgr <- getManager opt
+        freshMgr <- getFreshManager opt
         stoppers <- newStoppers
         setHandlers opt rpt svc stoppers remover rdr mcred
 
         report rpt "Mighty started"
         runInUnboundThread $ do
             labelMe "Mighty main (bound thread)"
-            mighty opt rpt svc stoppers lgr pushlgr mgr rdr mcred smgr
+            mighty opt rpt svc stoppers lgr pushlgr mgr freshMgr rdr mcred smgr
         report rpt "Mighty retired"
         remover
         exitSuccess
@@ -249,10 +250,10 @@ ifRouteFileIsValid rpt opt act = case opt_routing_file opt of
 
 mighty :: Option -> Reporter -> Service -> Stoppers
        -> ApacheLogger -> ServerPushLogger
-       -> ConnPool -> RouteDBRef
+       -> ConnPool -> ConnPool -> RouteDBRef
        -> Maybe (IORef Credentials) -> Maybe SessionManager
        -> IO ()
-mighty opt rpt svc stoppers lgr pushlgr mgr rdr _mcreds _msmgr
+mighty opt rpt svc stoppers lgr pushlgr mgr freshMgr rdr _mcreds _msmgr
   = reportDo rpt $ case svc of
     HttpOnly s  -> runHTTP setting s app
 #ifdef HTTP_OVER_TLS
@@ -282,7 +283,7 @@ mighty opt rpt svc stoppers lgr pushlgr mgr rdr _mcreds _msmgr
     _ -> error "never reached"
 #endif
   where
-    app = fileCgiApp cspec filespec cgispec revproxyspec rdr
+    app = fileCgiApp cspec filespec cgispec (RevProxyAppSpec mgr) (RevProxyAppSpec freshMgr) rdr
     setting = setInstallShutdownHandler (keepStopper stoppers)
             $ setPort            (naturalToInt $ opt_port opt) -- just in case
             $ setHost            (fromString (opt_host opt))  -- just in case
@@ -312,9 +313,6 @@ mighty opt rpt svc stoppers lgr pushlgr mgr rdr _mcreds _msmgr
       }
     cgispec = CgiAppSpec {
         indexCgi = fromString $ opt_index_cgi opt
-      }
-    revproxyspec = RevProxyAppSpec {
-        revProxyManager = mgr
       }
 #ifdef HTTP_OVER_QUIC
     ~quicAddr = read <$> opt_quic_addr opt
@@ -415,7 +413,16 @@ closeService (QUIC s1 s2 ss3)     = close s1 >> close s2 >> mapM_ close ss3
 type ConnPool = H.Manager
 
 getManager :: Option -> IO ConnPool
-getManager opt = H.newManager H.defaultManagerSettings {
+getManager = H.newManager . managerSettings
+
+-- | A manager which never reuses connections.
+getFreshManager :: Option -> IO ConnPool
+getFreshManager opt = H.newManager (managerSettings opt) {
+    H.managerIdleConnectionCount = 0
+  }
+
+managerSettings :: Option -> H.ManagerSettings
+managerSettings opt = H.defaultManagerSettings {
     H.managerConnCount = managerNumber
   , H.managerResponseTimeout = responseTimeout
   }
