@@ -4,6 +4,10 @@ title: About
 rank: 1
 ---
 
+<p align="center">
+  <img src="images/mighty-logo.svg" alt="mighty" height="160">
+</p>
+
 ## About
 
 Mighttpd2 (called mighty) is a simple but practical HTTP server
