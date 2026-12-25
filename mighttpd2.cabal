@@ -209,6 +209,7 @@ test-suite spec
         mighttpd2,
         http-client >=0.5,
         http-types,
+        network,
         unix,
         wai,
         wai-app-file-cgi >=3.3 && <3.4,
