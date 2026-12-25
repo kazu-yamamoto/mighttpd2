@@ -12,6 +12,8 @@ Dhall support is deprecated and may be removed in a future version.
   [#32](https://github.com/kazu-yamamoto/mighttpd2/pull/32)
 * Fix 502 for POST through the reverse proxy
   [#33](https://github.com/kazu-yamamoto/mighttpd2/pull/33)
+* Fix running as root on macOS
+  [#34](https://github.com/kazu-yamamoto/mighttpd2/pull/34)
 
 ## 4.0.12
 
