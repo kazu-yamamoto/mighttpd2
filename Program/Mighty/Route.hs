@@ -3,7 +3,7 @@
 {-# LANGUAGE TupleSections #-}
 
 module Program.Mighty.Route (
-    -- * Paring a routing file
+    -- * Parsing a routing file
     parseRoute,
     normalizeDomain,
 

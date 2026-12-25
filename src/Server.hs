@@ -174,7 +174,7 @@ setHandlers opt rpt svc stoppers remover rdr mcred = do
         -- listening socket, and finishes what it is serving.
         stopServers stoppers
     infoHandler = Catch $ do
-        labelMe "Info signale handler"
+        labelMe "Info signal handler"
         threadSummary >>= mapM_ (report rpt . showT)
     showT (i, l, s) = BS.pack (i ++ " " ++ l ++ ": " ++ show s)
     reloadHandler = Catch $ do
@@ -276,10 +276,10 @@ mighty opt rpt svc stoppers lgr pushlgr mgr rdr _mcreds _msmgr
                                  (labelMe "concurrently" >> h12)
         h123
 #else
-    _ -> error "never reach"
+    _ -> error "never reached"
 #endif
 #else
-    _ -> error "never reach"
+    _ -> error "never reached"
 #endif
   where
     app = fileCgiApp cspec filespec cgispec revproxyspec rdr
@@ -358,7 +358,7 @@ data Service = HttpOnly Socket
 
 instance Show Service where
     show HttpOnly{}     = "HttpOnly"
-    show HttpsOnly{}    = "HttpOnlys"
+    show HttpsOnly{}    = "HttpsOnly"
     show HttpAndHttps{} = "HttpAndHttps"
     show QUIC{}         = "QUIC"
 

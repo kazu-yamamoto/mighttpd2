@@ -11,7 +11,7 @@ import System.Posix
 
 ----------------------------------------------------------------
 
--- | Checking if this process has the root privilege.
+-- | Checking if this process has root privileges.
 amIrootUser :: IO Bool
 amIrootUser = (== 0) <$> getRealUserID
 
