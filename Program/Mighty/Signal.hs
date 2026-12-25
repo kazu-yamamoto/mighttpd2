@@ -18,11 +18,11 @@ import System.Posix
 sigStop :: Signal
 sigStop = sigTERM
 
--- | The signal to reload a configration file.
+-- | The signal to reload the route file and the certificate.
 sigReload :: Signal
 sigReload = sigHUP
 
--- | The signal to top accepting new connections and to finish current connections.
+-- | The signal to stop accepting new connections and to finish current connections.
 sigRetire :: Signal
 sigRetire = sigQUIT
 

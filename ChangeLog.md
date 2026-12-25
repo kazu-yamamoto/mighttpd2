@@ -49,13 +49,13 @@
 ## 4.0.9
 
 * Mighty does not allow hidden files/directories in URL but
-  now "/.well-known/" is allowed for Let's encrypt.
-* Adding utils/restart.sh which can be used with `certbot` (Let's encrypt).
+  now "/.well-known/" is allowed for Let's Encrypt.
+* Adding utils/restart.sh which can be used with `certbot` (Let's Encrypt).
 * Don't write error messages to `mighty_report`.
 
 ## 4.0.8
 
-* `mightyctl inf` now lets `mighty` to display running threads to stdout.
+* `mightyctl info` now lets `mighty` display running threads to stdout.
 * Removing `unliftio`.
 * Fixing a bug where multiple addresses cannot be specified to
   `opt_quic_addr`.
@@ -95,12 +95,12 @@
 ## 4.0.0
 
 * HTTP/3 on QUIC support: the "Service" field should be 3.
-  New configration fields:
+  New configuration fields:
   - Quic_Addr
   - Quic_Port
   - Quic_Debug_Dir
   - Quic_Qlog_Dir
-* Dhall configration support by Alex Mouton: if the suffix of first argument is ".dhall", it is parsed as Dhall. Due to Dhall limitation, it should start with "./":
+* Dhall configuration support by Alex Mouton: if the suffix of the first argument is ".dhall", it is parsed as Dhall. Due to Dhall limitation, it should start with "./":
   - mighty ./conf.dhall route
 * Dropping capability except BIND on Linux:
   - see https://kazu-yamamoto.hatenablog.jp/entry/2020/12/04/141308

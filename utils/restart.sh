@@ -14,7 +14,7 @@ MIGHTY_PATH=/usr/local/mighty
 # route
 # webroot/
 
-# Assuming that the following entries is included in "route"
+# Assuming that the following entries are included in "route"
 # /.well-known/acme-challenge/ -> /usr/local/mighty/webroot/.well-known/acme-challenge/
 
 # This script can be used with "certbot renew"

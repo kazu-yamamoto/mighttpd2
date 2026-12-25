@@ -62,5 +62,5 @@ getProcessIdWithPS = getMightyPid >>= check
     check [] = putStrLn "No Mighty found" >> usage
     check [pid] = return pid
     check pids = do
-        putStrLn $ "Multiple Mighty found: " ++ intercalate ", " (map show pids)
+        putStrLn $ "Multiple Mighty processes found: " ++ intercalate ", " (map show pids)
         usage
