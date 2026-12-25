@@ -10,6 +10,8 @@ Dhall support is deprecated and may be removed in a future version.
   [#31](https://github.com/kazu-yamamoto/mighttpd2/pull/31)
 * Fix typos and grammar
   [#32](https://github.com/kazu-yamamoto/mighttpd2/pull/32)
+* Fix 502 for POST through the reverse proxy
+  [#33](https://github.com/kazu-yamamoto/mighttpd2/pull/33)
 
 ## 4.0.12
 
