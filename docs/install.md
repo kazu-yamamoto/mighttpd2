@@ -42,12 +42,13 @@ For example, to enable TLS and QUIC, type:
 
 ### Files installed
 
-Now you can find the following:
+Now you can find the following commands in `~/.local/bin`, or in `~/.cabal/bin` if you have the `~/.cabal` directory:
 
-- `~/.cabal/bin/mighty`: Mighttpd2, an HTTP server in Haskell
-- `~/.cabal/bin/mightyctl`: the command to operate Mighttpd2
-- `~/.cabal/bin/mighty-mkindex`: the command to make index.html for files in a directory
-- `~/.cabal/share/mighttpd-x.y.z/example.conf`: an example configuration file for Mighttpd2
-- `~/.cabal/share/mighttpd-x.y.z/example.route`: an example route file, which maps URIs to directories
+- `mighty`: Mighttpd2, an HTTP server in Haskell
+- `mightyctl`: the command to operate Mighttpd2
+- `mighty-mkindex`: the command to make `index.html` for files in a directory
 
-If you use a Mac, please check `~/Library/Haskell`.
+Example files are available on GitHub:
+
+- [`example.conf`](https://github.com/kazu-yamamoto/mighttpd2/blob/main/conf/example.conf): an example configuration file for Mighttpd2
+- [`example.route`](https://github.com/kazu-yamamoto/mighttpd2/blob/main/conf/example.route): an example route file, which maps URIs to directories
